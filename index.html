@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a">
 <meta name="description" content="Smart Hospital System student prototype for appointment booking and queue tracking.">
-<title>Smart Hospital System | Appointments & Live Queue Demo</title>
+<title>CareFlow | Appointments & Queue Demo</title>
 <style>
 :root{--navy:#10243a;--navy2:#183e5b;--blue:#2474b8;--teal:#0d9488;--bg:#f3f7fb;--ink:#172b42;--muted:#66788b;--line:#e1eaf1;--white:#fff;--shadow:0 12px 32px #16314d10}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -34,10 +34,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-
 </style>
 </head>
 <body>
-<header><div class="brand"><b>✚</b>Smart Hospital System</div><div class="header-note">Appointment booking · Queue management · Student demo</div></header>
+<header><div class="brand"><b>✚</b>CareFlow</div><div class="header-note">Appointment booking · Queue management · Student demo</div></header>
 <main>
 <section class="hero"><div class="eyebrow">SMARTER VISITS · LESS WAITING</div><h1>Healthcare visits,<br>made simpler.</h1><p>Book a sample doctor appointment, receive a queue token and follow your position through a clear, mobile-friendly demo.</p><button class="btn teal" onclick="tab('book')">＋ Book appointment</button> <button class="outline" onclick="tab('track')">Track my queue</button></section>
-<nav aria-label="Main navigation"><button class="tab active" data-id="home" onclick="tab('home')">Overview</button><button class="tab" data-id="book" onclick="tab('book')">Book appointment</button><button class="tab" data-id="track" onclick="tab('track')">Track queue</button><button class="tab" data-id="doctor" onclick="tab('doctor')">Doctor dashboard</button><button class="tab" data-id="reception" onclick="tab('reception')">Reception desk</button></nav>
+<nav aria-label="Main navigation"><button class="tab active" data-id="home" onclick="tab('home')">Overview</button><button class="tab" data-id="account" onclick="tab('account')">Patient Login</button><button class="tab" data-id="book" onclick="tab('book')">Book appointment</button><button class="tab" data-id="track" onclick="tab('track')">Track queue</button><button class="tab" data-id="doctor" onclick="tab('doctor')">Doctor dashboard</button><button class="tab" data-id="reception" onclick="tab('reception')">Reception desk</button></nav>
 <section class="panel active" id="home">
 <div class="section-head"><div><h2>Welcome</h2><p class="muted">A simple digital queue experience for patients and hospital teams.</p></div><span class="status done">Prototype ready</span></div>
 <div class="grid">
@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-
 <div class="card"><h3>Demo activity</h3><div class="stats"><div class="stat"><strong id="homeTotal">0</strong><span>Appointments</span></div><div class="stat"><strong id="homeWaiting">0</strong><span>Waiting</span></div><div class="stat"><strong id="homeDone">0</strong><span>Completed</span></div></div></div>
 <div class="notice"><b>Important — student prototype:</b> This website uses sample data saved only in this browser on this device. It has no real patient login, shared hospital database, GPS, live multi-device queue, SMS alerts or emergency-service connection. Do not enter real patient or medical information. For real medical needs, contact a qualified healthcare professional or hospital directly.</div>
 </section>
-<section class="panel" id="book"><div class="section-head"><div><h2>Book an appointment</h2><p class="muted">Fill in sample details to generate a demo token.</p></div></div>
+<section class="panel" id="account"><h2>Patient account</h2><p class="muted">Demo registration, login and dashboard.</p><div class="grid"><form class="card" id="registerForm"><h3>Register</h3><div class="field"><label for="regName">Name</label><input id="regName" required maxlength="60"></div><div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" required></div><div class="field"><label for="regPass">Demo password</label><input id="regPass" type="password" minlength="6" required></div><button class="btn teal">Create account</button></form><form class="card" id="loginForm"><h3>Login</h3><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" required></div><div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" required></div><button class="btn">Login</button><p id="authMessage" class="small" aria-live="polite"></p></form></div><div class="card" id="patientDashboard"><h3>Patient dashboard</h3><p class="muted">Please log in.</p></div><div class="notice"><b>Demo only:</b> Accounts are stored only in this browser. This is not secure real-world authentication; use fictional details and never reuse a real password.</div></section><section class="panel" id="book"><div class="section-head"><div><h2>Book an appointment</h2><p class="muted">Fill in sample details to generate a demo token.</p></div></div>
 <div class="grid"><form class="card" id="form">
 <div class="field"><label for="name">Patient name (demo only)</label><input id="name" required maxlength="50" autocomplete="off" placeholder="Enter a sample name"></div>
 <div class="field"><label for="dept">Department</label><select id="dept"><option>General Medicine</option><option>Cardiology</option><option>Dermatology</option><option>Orthopaedics</option><option>Paediatrics</option></select></div>
@@ -69,13 +69,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-
 const KEY='shs_demo_bookings_v2';
 let bookings=[];try{bookings=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(bookings))bookings=[]}catch(e){bookings=[]}
 const $=id=>document.getElementById(id);
+const ACC='careflow_demo_accounts';const SESS='careflow_demo_session';
+function accounts(){try{return JSON.parse(localStorage.getItem(ACC)||'[]')}catch(e){return []}}
+function paintPatient(){const email=sessionStorage.getItem(SESS);const a=accounts().find(x=>x.email===email);if(!a){$('patientDashboard').innerHTML='<h3>Patient dashboard</h3><p class="muted">Please register or log in.</p>';return}const mine=bookings.filter(x=>x.email===email);$('patientDashboard').innerHTML='<div class="row"><div><h3>Welcome, '+safe(a.name)+'</h3><span class="small">'+safe(a.email)+'</span></div><button class="danger" onclick="logoutPatient()">Logout</button></div><h3>Your demo appointments</h3>'+(mine.map(x=>'<p>'+safe(x.token)+' · '+safe(x.date)+' · '+safe(x.status)+'</p>').join('')||'<p class="muted">No appointments yet.</p>')}
+async function digest(p){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('registerForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('regEmail').value.trim().toLowerCase(),list=accounts();if(list.some(x=>x.email===email)){$('authMessage').textContent='This email is already registered on this device.';return}list.push({name:$('regName').value.trim(),email,hash:await digest($('regPass').value)});localStorage.setItem(ACC,JSON.stringify(list));$('authMessage').textContent='Demo account created. Please log in.';e.target.reset()});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('loginEmail').value.trim().toLowerCase(),hash=await digest($('loginPass').value),a=accounts().find(x=>x.email===email&&x.hash===hash);if(!a){$('authMessage').textContent='Email or password is incorrect.';return}sessionStorage.setItem(SESS,email);$('authMessage').textContent='Login successful.';e.target.reset();paintPatient()});
+function logoutPatient(){sessionStorage.removeItem(SESS);paintPatient();$('authMessage').textContent='Logged out.'}
+
 function save(){try{localStorage.setItem(KEY,JSON.stringify(bookings))}catch(e){alert('Browser storage is unavailable. Your demo changes may not remain after closing this page.')}}
 function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 $('date').min=today();$('date').value=today();
-function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.id===id));if(id==='doctor'||id==='reception')render();if(id==='home')homeStats();window.scrollTo({top:0,behavior:'smooth'})}
+function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.id===id));if(id==='doctor'||id==='reception')render();if(id==='home')homeStats();if(id==='account')paintPatient();window.scrollTo({top:0,behavior:'smooth'})}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('form').addEventListener('submit',e=>{e.preventDefault();const name=$('name').value.trim();if(!name){$('name').focus();return}if($('date').value<today()){alert('Please choose today or a future date.');return}
-const a={token:'SHS'+String(Date.now()).slice(-6),name,dept:$('dept').value,doc:$('doc').value,date:$('date').value,slot:$('slot').value,status:'Waiting',flag:false,created:Date.now()};
+const a={token:'CF'+String(Date.now()).slice(-6),name,dept:$('dept').value,doc:$('doc').value,date:$('date').value,slot:$('slot').value,status:'Waiting',flag:false,created:Date.now(),email:sessionStorage.getItem(SESS)||''};
 bookings.push(a);save();$('search').value=a.token;
 $('confirmation').innerHTML='<div class="success"><h3>Demo appointment created</h3><div class="token">'+a.token+'</div><p><span class="status">Waiting</span></p><b>'+safe(a.name)+'</b><p class="muted">'+safe(a.dept)+' · '+safe(a.doc)+'</p><p class="small">'+safe(a.date)+' · '+safe(a.slot)+'</p><button class="btn" onclick="tab(\'track\');track()">Track this token</button></div>';
 e.target.reset();$('date').value=today();homeStats();render()});
@@ -91,6 +99,6 @@ function complete(t){const a=bookings.find(x=>x.token===t);if(a){a.status='Compl
 function flag(t){const a=bookings.find(x=>x.token===t);if(a){a.flag=!a.flag;save();render()}}
 function clearDemo(){if(confirm('Delete all sample appointments saved in this browser?')){bookings=[];save();render();$('confirmation').innerHTML='<h3>Your appointment</h3><p class="muted">Your token will appear here after you book a demo appointment.</p>';$('trackout').innerHTML='';$('search').value=''}}
 window.addEventListener('storage',e=>{if(e.key===KEY){try{bookings=JSON.parse(e.newValue||'[]')}catch(err){bookings=[]}render()}});
-render();
+render();paintPatient();
 </script>
 </body></html>
